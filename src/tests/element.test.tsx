@@ -99,6 +99,53 @@ describe("src/element", () => {
         expect(node.value).toEqual(1000);
     });
 
+    it("restores the default when a Number attribute is removed", async () => {
+        const node = live(
+            c(({ limit }) => <host>{limit}</host>, {
+                props: { limit: { type: Number, value: () => 5 } }
+            })
+        );
+
+        await node.updated;
+        node.setAttribute("limit", "7");
+        expect(node.limit).toBe(7);
+
+        node.removeAttribute("limit");
+        await node.updated;
+        expect(node.limit).toBe(5);
+        expect(node.textContent).toBe("5");
+    });
+
+    it("keeps a removed reflected Number attribute absent", async () => {
+        const node = live(
+            c(() => <host />, {
+                props: { limit: { type: Number, reflect: true } }
+            })
+        );
+
+        await node.updated;
+        node.setAttribute("limit", "0");
+        await node.updated;
+        expect(node.limit).toBe(0);
+        expect(node.getAttribute("limit")).toBe("0");
+
+        node.removeAttribute("limit");
+        await node.updated;
+        expect(node.limit).toBeUndefined();
+        expect(node.hasAttribute("limit")).toBe(false);
+    });
+
+    it("clears a Number prop when its attribute is empty", async () => {
+        const node = live(c(() => <host />, { props: { limit: Number } }));
+
+        await node.updated;
+        node.setAttribute("limit", "7");
+        expect(node.limit).toBe(7);
+
+        node.setAttribute("limit", "");
+        expect(node.limit).toBeUndefined();
+    });
+
     it("schema Any", async () => {
         const props = {
             value: null

@@ -129,7 +129,9 @@ export const transformValue = (type, value) =>
     type == Boolean
         ? !!TRUE_VALUES[value]
         : type == Number
-        ? Number(value)
+        ? value == null || value === ""
+            ? value
+            : Number(value)
         : type == String
         ? value
         : type == Array || type == Object
